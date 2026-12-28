@@ -6,6 +6,12 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P4a：图片处理 11 工具
+
+- **问题描述**：C# oracle `src/TinyPix.Media/Images/` 的 11 个 handler 需迁移至 Rust，且必须复用成熟图像生态（编解码、EXIF、图像滤波、原子写）而非自研，同时保留 100 MP 上限、冻结后缀、` (n)` 避让与 C# 错误码。
+- **修改内容**：新增 `crates/tinypix-media-image` 并加入 workspace，采用 `image 0.25`、`imageproc 0.25`、`kamadak-exif 0.6`、`atomicwrites`；实现 `formats.rs`/`naming.rs`/`ops.rs`/`lib.rs` 与 `ImageExecutor`，覆盖缩放、裁切、旋转翻转、格式转换、压缩、调色、水印、EXIF 查看与清理、拼图/联系表、批量处理、背景移除；保留「单项失败继续」与 EXIF 方向归一；扩展 `tests/test_rust_rewrite_contract.py` 锁定 11 工具、后缀与 100 MP 上限；新增 `docs/rust-rewrite/P4A-IMAGE.md` 列出 5 项已知等价差距。
+- **效果验证**：`cargo test --workspace` 96/96 通过（core 35 + infra 35 + video 17 + image 9，含 11 工具端到端像素执行）、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit --no-fetch`（0 漏洞）、Python 合同测试 42/42、`git diff --check` 全部通过；新 crate 0 `.unwrap()`、0 `unsafe`、0 网络依赖。
+
 ### 2026-12-28 Rust 全面重构 P3：视频 + GIF 12 工具等价实现
 
 - **问题描述**：C# oracle `src/TinyPix.Media/Video/` 的 12 个 handler 需要在 Rust 侧按参数、输出命名、校验错误码与 LGPL 编码器逐条等价，且必须复用 P2 已迁入的引擎释放与进度解析，避免重写与 GPL 依赖混入。

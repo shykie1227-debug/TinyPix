@@ -49,6 +49,7 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "crates/tinypix-core",
         "crates/tinypix-infra",
         "crates/tinypix-media-video",
+        "crates/tinypix-media-image",
     ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
@@ -71,7 +72,12 @@ def test_core_catalog_matches_frozen_50_tool_contract() -> None:
 
 
 def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
-    for crate in ("tinypix-core", "tinypix-infra", "tinypix-media-video"):
+    for crate in (
+        "tinypix-core",
+        "tinypix-infra",
+        "tinypix-media-video",
+        "tinypix-media-image",
+    ):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
         assert files, crate
@@ -119,3 +125,20 @@ def test_p3_video_crate_covers_all_12_tools_with_lgpl_only_encoders() -> None:
     for forbidden in ('"libx264"', '"libx265"', '"libfdk-aac"'):
         assert forbidden not in combined, forbidden
     assert '"libopenh264"' in combined
+
+
+def test_p4a_image_crate_covers_all_11_tools_and_frozen_suffixes() -> None:
+    src = RUST_ROOT / "tinypix-media-image" / "src"
+    files = sorted(src.rglob("*.rs"))
+    assert files, "tinypix-media-image"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    image_tools = [
+        "image.resize", "image.crop", "image.transform", "image.convert",
+        "image.compress", "image.color", "image.watermark", "image.exif",
+        "image.collage", "image.batch", "image.background",
+    ]
+    for tool_id in image_tools:
+        assert f'"{tool_id}"' in combined, tool_id
+    for suffix in ("_缩放", "_裁切", "_旋转", "_翻转", "_转换", "_压缩", "_调色", "_水印", "_已清理", "_批量", "_背景", "_联系表", "_拼图"):
+        assert suffix in combined, suffix
+    assert "100_000_000" in combined, "100 MP frozen pixel cap"

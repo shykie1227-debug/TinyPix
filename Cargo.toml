@@ -4,6 +4,7 @@ members = [
     "crates/tinypix-core",
     "crates/tinypix-infra",
     "crates/tinypix-media-video",
+    "crates/tinypix-media-image",
 ]
 
 [workspace.package]
