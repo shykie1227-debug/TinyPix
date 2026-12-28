@@ -6,6 +6,8 @@ members = [
     "crates/tinypix-media-video",
     "crates/tinypix-media-image",
     "crates/tinypix-media-idphoto",
+    "crates/tinypix-media-pdf",
+    "crates/tinypix-media-tools",
 ]
 
 [workspace.package]
@@ -20,6 +22,7 @@ tinypix-core = { path = "crates/tinypix-core" }
 tinypix-infra = { path = "crates/tinypix-infra" }
 tinypix-media-image = { path = "crates/tinypix-media-image" }
 tinypix-media-idphoto = { path = "crates/tinypix-media-idphoto" }
+tinypix-media-pdf = { path = "crates/tinypix-media-pdf" }
 
 # Mature, widely used crates only — do not hand-roll serialization, SQLite,
 # atomic writes, async cancellation, hashing, or logging.
@@ -38,9 +41,13 @@ atomicwrites = "0.4"
 path-clean = "1.0"
 ts-rs = { version = "10.0", features = ["serde-json-impl"] }
 uuid = { version = "1", features = ["v4", "serde"] }
-time = "0.3.47"
+time = { version = "0.3.47", features = ["macros", "local-offset", "formatting"] }
 tempfile = "3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "tiff", "gif"] }
+lopdf = "0.42"
+pdfium-render = { version = "0.9", default-features = false, features = ["image_025", "pdfium_latest", "thread_safe"] }
+md-5 = "0.10"
+rxing = { version = "0.9", default-features = false, features = ["qrcode", "oned", "image", "encoders", "decoders", "multi_barcode_readers", "svg_write", "encoding_rs"] }
 
 [profile.release]
 # 3.5.1 VM 实证：opt-level=3 会在 6 GB Windows 构建 VM 触发 LLVM 内存尖峰。

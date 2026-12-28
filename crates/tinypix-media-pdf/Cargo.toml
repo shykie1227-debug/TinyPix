@@ -1,0 +1,20 @@
+[package]
+name = "tinypix-media-pdf"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tinypix-core.workspace = true
+tinypix-infra.workspace = true
+lopdf.workspace = true
+pdfium-render.workspace = true
+image.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+atomicwrites.workspace = true
+tracing.workspace = true
+tempfile.workspace = true

@@ -51,6 +51,8 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "crates/tinypix-media-video",
         "crates/tinypix-media-image",
         "crates/tinypix-media-idphoto",
+        "crates/tinypix-media-pdf",
+        "crates/tinypix-media-tools",
     ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
@@ -79,6 +81,8 @@ def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
         "tinypix-media-video",
         "tinypix-media-image",
         "tinypix-media-idphoto",
+        "tinypix-media-pdf",
+        "tinypix-media-tools",
     ):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
@@ -167,3 +171,39 @@ def test_p4b_idphoto_crate_covers_3_tools_and_frozen_model_hashes() -> None:
         data["artifact_sha256"]["Models/Portrait/modnet_photographic_portrait_matting.onnx"],
     ):
         assert model_hash in combined, model_hash
+
+
+def test_p5a_pdf_crate_covers_8_tools_and_frozen_rules() -> None:
+    src = RUST_ROOT / "tinypix-media-pdf" / "src"
+    files = sorted(src.rglob("*.rs"))
+    assert files, "tinypix-media-pdf"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    for tool_id in (
+        "pdf.merge", "pdf.split", "pdf.reorder", "pdf.rotate",
+        "pdf.watermark", "pdf.to-image", "pdf.from-image", "pdf.compress",
+    ):
+        assert f'"{tool_id}"' in combined, tool_id
+    for suffix in ("_合并", "_页", "_重排", "_旋转", "_水印", "_图片合成", "_压缩"):
+        assert suffix in combined, suffix
+    # Frozen signature hard-block markers (byte-level scan, 64 MiB cap).
+    for marker in ("/ByteRange", "/Type/Sig", "/Type /Sig", "64 * 1024 * 1024"):
+        assert marker in combined, marker
+    for marker in ("confirmLossy", "60", "150", "300", "TinyPix"):
+        assert marker in combined, marker
+
+
+def test_p5b_tools_crate_covers_6_tools_and_frozen_defaults() -> None:
+    src = RUST_ROOT / "tinypix-media-tools" / "src"
+    files = sorted(src.rglob("*.rs"))
+    assert files, "tinypix-media-tools"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    for tool_id in (
+        "code.generate", "code.scan", "file.rename",
+        "file.hash", "file.metadata", "capture.record",
+    ):
+        assert f'"{tool_id}"' in combined, tool_id
+    for marker in (
+        "二维码_", "条码_", "_码识别", "已整理_", "SHA256", "MD5",
+        "1024 * 1024", "512", "此电脑缺少可用的 Windows H.264 编码器",
+    ):
+        assert marker in combined, marker

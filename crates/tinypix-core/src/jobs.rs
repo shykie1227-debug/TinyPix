@@ -51,7 +51,11 @@ impl JobRequest {
         let tool_id = tool_id.into();
         let output_dir = output_dir.into();
         tools::get(&tool_id)?;
-        if inputs.is_empty() {
+        // Frozen catalog exemption: code.generate (manual content / TXT batch)
+        // and capture.record (screen/window/region target) legitimately have no
+        // file inputs. All other tools still require at least one source file.
+        const EMPTY_INPUT_TOOLS: [&str; 2] = ["code.generate", "capture.record"];
+        if inputs.is_empty() && !EMPTY_INPUT_TOOLS.contains(&tool_id.as_str()) {
             return Err(TinyPixError::Validation("至少需要一个输入文件".into()));
         }
         if output_dir.trim().is_empty() {
@@ -375,5 +379,17 @@ mod tests {
         assert!(
             JobRequest::new("video.convert", vec!["a".into()], "", serde_json::json!({})).is_err()
         );
+        // Frozen catalog: these two tools take no file inputs (manual content
+        // / UTF-8 TXT batch for code.generate; screen target for capture.record).
+        assert!(
+            JobRequest::new(
+                "code.generate",
+                vec![],
+                "out",
+                serde_json::json!({"content": "abc"})
+            )
+            .is_ok()
+        );
+        assert!(JobRequest::new("capture.record", vec![], "out", serde_json::json!({})).is_ok());
     }
 }

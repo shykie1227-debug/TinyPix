@@ -6,6 +6,13 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P5：PDF 8 工具 + 码/文件/录屏 6 工具
+
+- **问题描述**：C# oracle `src/TinyPix.Media/Pdf/`、`Tools/` 与 `Capture/` 的 14 个 handler 需在 Rust 侧等价；PDF 签名/加密硬阻止、`confirmLossy`、150/300 DPI 栅格化、6 码制、流式哈希、批量改名与录屏冻结参数均不得漂移，且必须优先复用成熟 crate。
+- **修改内容**：新增 `crates/tinypix-media-pdf`（`lopdf 0.42` + `pdfium-render 0.9` 动态绑定随包 PDFium + `image` + `atomicwrites`），含 `naming.rs`/`ranges.rs`/`rules.rs`/`document.rs`/`raster.rs`/`testutil.rs`/`lib.rs` 与 `PdfExecutor`；新增 `crates/tinypix-media-tools`（`rxing 0.9` 统一 6 码制、`sha2`/`md-5` 流式哈希、`time`、`lopdf` 复用 PDF 栅格化、`windows` 仅 cfg(windows) 预检），含 `codes.rs`/`files.rs`/`capture.rs`/`lib.rs` 与 `ToolboxExecutor`；`Cargo.toml` 扩展 workspace 与依赖；`crates/tinypix-core/src/jobs.rs` 按冻结目录豁免 `code.generate`/`capture.record` 的空输入；`tests/test_rust_rewrite_contract.py` 增加 P5a/P5b 契约；`PROJECT-INDEX.md` 更新 crate 索引与进度；新增 `docs/rust-rewrite/P5A-PDF.md`、`P5B-TOOLS.md`。依赖侧把 `lopdf` 从 0.36 升到 0.42 消除 `RUSTSEC-2026-0187`。
+- **效果验证**：`cargo test --workspace` 156/156 通过（pdf 29 + tools 22）、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit --no-fetch`（0 漏洞，3 条既有 unmaintained 警告）、Python 合同测试 45/45、`git diff --check` 全部通过；两个新 crate 0 `.unwrap()`、0 `unsafe`、0 网络/遥测客户端。按 oracle 行为保留 `PdfNaming.Format` 双下划线命名，避免文档文案导致等价漂移。
+- **遗留**：`capture.record` 的 Windows WGC + Media Foundation 引擎未接线（仅 H.264 预检占位）；随包 `pdfium.dll`、`onnxruntime.dll` 与 C# oracle 运行时输出/SHA-256 快照待 Windows VM 实测补采。
+
 ### 2026-12-28 Rust 全面重构 P4b：智能证件照 3 工具
 
 - **问题描述**：`idphoto.create/check/print` 依赖 7 个冻结模板、YuNet/MODNet ONNX 推理与 6"/5" 排版，须保持模型哈希锁定、单会话 CPU 推理、零联网与 C# 错误码。
