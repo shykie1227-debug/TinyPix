@@ -1,0 +1,78 @@
+{
+  "timestamp": "2026-12-28T18:05:13+08:00",
+  "scan_root": "<project-root>",
+  "scope": "low-risk verified items inside <project-root> only",
+  "total_targets": 5,
+  "total_files": 15,
+  "total_bytes": 331645,
+  "categories": {
+    "E-system-meta": {
+      "targets": 1,
+      "files": 1,
+      "bytes": 6148
+    },
+    "E-runtime-cache": {
+      "targets": 2,
+      "files": 10,
+      "bytes": 16872
+    },
+    "A-generated-cache": {
+      "targets": 1,
+      "files": 4,
+      "bytes": 308625
+    },
+    "E-empty-dir": {
+      "targets": 1,
+      "files": 0,
+      "bytes": 0
+    }
+  },
+  "targets": [
+    {
+      "category": "E-system-meta",
+      "path": "<project-root>/.DS_Store",
+      "rel_path": ".DS_Store",
+      "reason": "macOS Finder metadata cache; outside git; zero references",
+      "files": 1,
+      "bytes": 6148,
+      "removed_verified": true
+    },
+    {
+      "category": "E-runtime-cache",
+      "path": "<project-root>/.pytest_cache",
+      "rel_path": ".pytest_cache",
+      "reason": "pytest cache outside repo; auto-regenerated; zero references",
+      "files": 5,
+      "bytes": 7818,
+      "removed_verified": true
+    },
+    {
+      "category": "E-runtime-cache",
+      "path": "<project-root>/3.5pro/.pytest_cache",
+      "rel_path": "3.5pro/.pytest_cache",
+      "reason": "pytest cache (.gitignore:36, tracked=0); auto-regenerated; zero references",
+      "files": 5,
+      "bytes": 9054,
+      "removed_verified": true
+    },
+    {
+      "category": "A-generated-cache",
+      "path": "<project-root>/3.5pro/crates/tinypix-app/gen",
+      "rel_path": "3.5pro/crates/tinypix-app/gen",
+      "reason": "tauri-build auto-generated schema cache (.gitignore:29, tracked=0); zero references",
+      "files": 4,
+      "bytes": 308625,
+      "removed_verified": true
+    },
+    {
+      "category": "E-empty-dir",
+      "path": "<project-root>/3.5pro/artifacts/ci",
+      "rel_path": "3.5pro/artifacts/ci",
+      "reason": "empty directory (0 bytes, tracked=0); zero references",
+      "files": 0,
+      "bytes": 0,
+      "removed_verified": true
+    }
+  ],
+  "manifest_file": "cleanup-manifest-20261228-180513.txt"
+}
