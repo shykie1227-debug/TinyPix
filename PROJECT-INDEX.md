@@ -25,7 +25,7 @@
 | 数据 | 仅保存路径、参数、任务与输出记录；源文件只读 |
 | 网络 | 运行时完全离线，无账号、遥测、更新检查或云服务 |
 | 迁移 | 已于 2026-09-29 首次真正编译通过；Phase 1–5 全部 50 工具 handler 已实现（视频 11 + GIF 1 + 图片 11 + 码 2 + 文件 4 + 录屏 1 + PDF 8 + 证件照 3 + 生成器等）；VM 全量验证通过 |
-| Rust 重构进度 | `codex/rust-full-rewrite`：P0–P6a 已完成，8 个 crate 覆盖 oracle 40 个已注册 handler（P3 视频/GIF 12 + P4a 图片 11 + P4b 证件照 3 + P5a PDF 8 + P5b 工具箱 6），P6a 完成类型化 IPC 与 40 工具路由；P6b Tauri 2 薄壳/React UI、P7 出包/CI 未开始，`capture.record` 引擎未接线 |
+| Rust 重构进度 | `codex/rust-full-rewrite`：P0–P6b 已完成，9 个 crate 覆盖 oracle 40 个已注册 handler（P3 视频/GIF 12 + P4a 图片 11 + P4b 证件照 3 + P5a PDF 8 + P5b 工具箱 6），P6a 类型化 IPC/40 工具路由、P6b Tauri 2 离线薄壳已接线；React UI 1:1 重建与 10 个 UI/设置入口、P7 出包/CI 未开始，`capture.record` 引擎未接线 |
 | 旧 Tauri | `src/` React 与 `src-tauri/` Rust 仍是 3.5.1 行为事实基线，暂不删除 |
 | 当前产物 | `artifacts/TinyPix.exe`（Phase 5 后约 195 MB 含 ONNX Runtime），见 `docs/DELIVERY-2026-10-14.md` |
 | 当前门禁 | 编译、单测、真实转码、窗口启动（hwnd/title/responding 12 采样）已过；**Windows 10 干净机手动验证未完成** |
@@ -77,6 +77,7 @@ crates/tinypix-media-idphoto/    P4b 智能证件照 3 工具（ort 动态加载
 crates/tinypix-media-pdf/        P5a PDF 8 工具（lopdf / 随包 PDFium 动态绑定）
 crates/tinypix-media-tools/      P5b 码 / 文件 / 录屏 6 工具（rxing / sha2 / md-5）
 crates/tinypix-ipc/              P6a 类型化 IPC、40 工具执行器路由、AppServices 组合根
+crates/tinypix-app/              P6b Tauri 2 离线薄壳（命令 shim、tauri.conf.json、离线前端骨架）
 crates/tinypix-core/bindings/    ts-rs 生成的 IPC TS 绑定
 crates/tinypix-ipc/bindings/     P6a 命令/视图的 ts-rs 生成绑定
 scripts/generate_rust_tool_catalog.py  从 oracle ToolCatalog.cs 生成 Rust 工具目录
@@ -96,7 +97,7 @@ tests/
 design/                      Pencil、功能矩阵、UI 规格、控件映射、导出图
 docs/architecture/           ADR、实现状态、Windows 门禁
 docs/DELIVERY-2026-10-14.md  产物清单、打包命令、干净机验证步骤
-docs/rust-rewrite/           Rust 全面重构 P0–P6a 基线、等价矩阵与阶段报告（分支 codex/rust-full-rewrite）
+docs/rust-rewrite/           Rust 全面重构 P0–P6b 基线、等价矩阵与阶段报告（分支 codex/rust-full-rewrite）
 docs/PHASE-CLOSEOUT-*.md     阶段交接报告（最新：2026-10-14）
 docs/SURVEY-2026-09-28.md    仓库完整调研：盘点、演进、技术栈、同类对比、分阶段计划
 assets/Portable/             Portable 发布目录模板

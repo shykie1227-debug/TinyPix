@@ -307,13 +307,13 @@ fn run(
         "pdf.watermark" => {
             let text = scalar(params, "text").unwrap_or_else(|| "TinyPix".into());
             let image_watermark = scalar(params, "image").map(PathBuf::from);
-            if let Some(path) = &image_watermark {
-                if !path.is_file() {
-                    return Err(invalid(
-                        "pdf.watermark.image-missing",
-                        format!("水印图片不存在：{}", path.display()),
-                    ));
-                }
+            if let Some(path) = &image_watermark
+                && !path.is_file()
+            {
+                return Err(invalid(
+                    "pdf.watermark.image-missing",
+                    format!("水印图片不存在：{}", path.display()),
+                ));
             }
             let mut outputs = Vec::new();
             for (index, input) in inputs.iter().enumerate().filter(|(_, p)| is_pdf(p)) {

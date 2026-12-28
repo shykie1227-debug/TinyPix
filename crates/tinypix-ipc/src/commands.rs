@@ -98,11 +98,9 @@ pub fn submit_job(services: &AppServices, command: SubmitJobCommand) -> Result<J
 
 pub fn cancel_job(services: &AppServices, command: CancelJobCommand) -> Result<bool> {
     let canceled = services.queue.cancel(&command.job_id)?;
-    if canceled {
-        if let Some(mut record) = services.history.get(&command.job_id)? {
-            record.status = JobStatus::Canceled;
-            services.history.upsert(&record)?;
-        }
+    if canceled && let Some(mut record) = services.history.get(&command.job_id)? {
+        record.status = JobStatus::Canceled;
+        services.history.upsert(&record)?;
     }
     Ok(canceled)
 }

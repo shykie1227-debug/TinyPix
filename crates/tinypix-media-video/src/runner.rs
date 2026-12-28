@@ -69,16 +69,15 @@ pub async fn run_ffmpeg(
                 for segment in line.split(['\r', '\n']) {
                     if let (Some(current), Some(total)) =
                         (tinypix_infra::ffmpeg::parse_progress(segment), job.duration_secs)
+                        && total > 0.0
                     {
-                        if total > 0.0 {
-                            let percent = ((current / total) * 100.0).clamp(0.0, 99.0) as u8;
-                            let _ = progress.send(JobProgress {
-                                job_id: job_id.to_string(),
-                                status: JobStatus::Running,
-                                percent,
-                                message: message.to_string(),
-                            }).await;
-                        }
+                        let percent = ((current / total) * 100.0).clamp(0.0, 99.0) as u8;
+                        let _ = progress.send(JobProgress {
+                            job_id: job_id.to_string(),
+                            status: JobStatus::Running,
+                            percent,
+                            message: message.to_string(),
+                        }).await;
                     }
                 }
             }

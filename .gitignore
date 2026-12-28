@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# Offline Tauri shell assets are versioned; only Vite's root dist/ is ignored.
+!crates/tinypix-app/frontend/dist/
+!crates/tinypix-app/frontend/dist/**
 build/
 !build/
 !build/*.ps1
@@ -22,6 +25,8 @@ desktop.ini
 *.bak
 src-tauri/target/
 src-tauri/gen/
+# tauri-build regenerates capability/ACL schemas on every build.
+crates/tinypix-app/gen/
 /target/
 logs/
 .trae/

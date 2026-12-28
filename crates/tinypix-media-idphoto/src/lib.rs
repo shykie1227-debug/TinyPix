@@ -185,22 +185,22 @@ fn check_one(
         let top_margin_mm = face.y as f64 / dpi * 25.4;
         let rules = preset.head_rules;
         let mut risks = Vec::new();
-        if let (Some(min), Some(max)) = (rules.head_width_min_mm, rules.head_width_max_mm) {
-            if !(min..=max).contains(&head_w_mm) {
-                risks.push(format!("头宽 {head_w_mm:.1} mm 不在 {min}–{max} mm"));
-            }
+        if let (Some(min), Some(max)) = (rules.head_width_min_mm, rules.head_width_max_mm)
+            && !(min..=max).contains(&head_w_mm)
+        {
+            risks.push(format!("头宽 {head_w_mm:.1} mm 不在 {min}–{max} mm"));
         }
-        if let (Some(min), Some(max)) = (rules.chin_to_top_min_mm, rules.chin_to_top_max_mm) {
-            if !(min..=max).contains(&chin_to_top_mm) {
-                risks.push(format!(
-                    "下巴至顶 {chin_to_top_mm:.1} mm 不在 {min}–{max} mm"
-                ));
-            }
+        if let (Some(min), Some(max)) = (rules.chin_to_top_min_mm, rules.chin_to_top_max_mm)
+            && !(min..=max).contains(&chin_to_top_mm)
+        {
+            risks.push(format!(
+                "下巴至顶 {chin_to_top_mm:.1} mm 不在 {min}–{max} mm"
+            ));
         }
-        if let (Some(min), Some(max)) = (rules.top_margin_min_mm, rules.top_margin_max_mm) {
-            if !(min..=max).contains(&top_margin_mm) {
-                risks.push(format!("顶边距 {top_margin_mm:.1} mm 不在 {min}–{max} mm"));
-            }
+        if let (Some(min), Some(max)) = (rules.top_margin_min_mm, rules.top_margin_max_mm)
+            && !(min..=max).contains(&top_margin_mm)
+        {
+            risks.push(format!("顶边距 {top_margin_mm:.1} mm 不在 {min}–{max} mm"));
         }
         if let (Some(min), Some(max)) = (rules.head_height_ratio_min, rules.head_height_ratio_max) {
             let ratio = face.height as f64 / height as f64;

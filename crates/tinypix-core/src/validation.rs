@@ -24,13 +24,13 @@ pub fn validate_output_path(path: &str) -> Result<PathBuf> {
         return Err(TinyPixError::Validation("输出路径不能为空".into()));
     }
     let p = PathBuf::from(path);
-    if let Some(parent) = p.parent() {
-        if !parent.exists() {
-            return Err(TinyPixError::Validation(format!(
-                "输出目录不存在: {}",
-                parent.display()
-            )));
-        }
+    if let Some(parent) = p.parent()
+        && !parent.exists()
+    {
+        return Err(TinyPixError::Validation(format!(
+            "输出目录不存在: {}",
+            parent.display()
+        )));
     }
     Ok(p)
 }

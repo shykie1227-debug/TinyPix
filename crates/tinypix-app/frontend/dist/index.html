@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyPix</title>
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand">TinyPix</div>
+      <nav>
+        <button class="nav-item active">视频输出</button>
+        <button class="nav-item">GIF 制作</button>
+        <button class="nav-item">视频剪辑</button>
+        <button class="nav-item">图片处理</button>
+      </nav>
+      <button class="nav-item settings">设置</button>
+    </aside>
+    <main class="workspace">
+      <header class="titlebar">
+        <h1>视频输出</h1>
+        <span id="engine" class="badge">引擎检测中</span>
+      </header>
+      <section class="stage" id="stage">
+        <p>添加本地媒体文件以开始处理</p>
+        <small>所有处理均在本机离线完成，原文件不会被修改</small>
+      </section>
+    </main>
+    <aside class="params">
+      <h2>输出参数</h2>
+      <div class="card"><span>工具目录</span><strong id="tool-count">—</strong></div>
+      <div class="card"><span>可执行工具</span><strong id="executable-count">—</strong></div>
+      <div class="card"><span>便携根目录</span><strong id="portable-root" class="path">—</strong></div>
+    </aside>
+    <footer class="status">
+      <span id="status">就绪</span>
+      <span id="progress"></span>
+    </footer>
+  </body>
+</html>

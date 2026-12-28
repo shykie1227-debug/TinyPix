@@ -223,15 +223,14 @@ pub fn page_size(doc: &Document, page_id: ObjectId) -> (f64, f64) {
         .and_then(|dict| dict.get(b"MediaBox").ok())
         .and_then(|object| object.as_array().ok())
         .cloned();
-    if let Some(values) = box_values {
-        if values.len() >= 4 {
-            let width =
-                extract_f64(&values[2]).unwrap_or(0.0) - extract_f64(&values[0]).unwrap_or(0.0);
-            let height =
-                extract_f64(&values[3]).unwrap_or(0.0) - extract_f64(&values[1]).unwrap_or(0.0);
-            if width > 0.0 && height > 0.0 {
-                return (width, height);
-            }
+    if let Some(values) = box_values
+        && values.len() >= 4
+    {
+        let width = extract_f64(&values[2]).unwrap_or(0.0) - extract_f64(&values[0]).unwrap_or(0.0);
+        let height =
+            extract_f64(&values[3]).unwrap_or(0.0) - extract_f64(&values[1]).unwrap_or(0.0);
+        if width > 0.0 && height > 0.0 {
+            return (width, height);
         }
     }
     (A4_WIDTH_PT, A4_HEIGHT_PT)
@@ -432,20 +431,20 @@ pub fn document_from_rasters(images: &[DynamicImage], dpi: u32) -> Result<Docume
 /// Clean metadata: clear the Info dictionary and remove the XMP reference.
 /// Only ever writes a NEW copy; the caller must run the signed-PDF hard gate first.
 pub fn clean_metadata(doc: &mut Document) -> Result<()> {
-    if let Ok(info_id) = doc.trailer.get(b"Info").and_then(Object::as_reference) {
-        if let Ok(info) = doc.get_dictionary_mut(info_id) {
-            for key in [
-                "Title",
-                "Author",
-                "Subject",
-                "Keywords",
-                "Creator",
-                "Producer",
-                "CreationDate",
-                "ModDate",
-            ] {
-                info.remove(key.as_bytes());
-            }
+    if let Ok(info_id) = doc.trailer.get(b"Info").and_then(Object::as_reference)
+        && let Ok(info) = doc.get_dictionary_mut(info_id)
+    {
+        for key in [
+            "Title",
+            "Author",
+            "Subject",
+            "Keywords",
+            "Creator",
+            "Producer",
+            "CreationDate",
+            "ModDate",
+        ] {
+            info.remove(key.as_bytes());
         }
     }
     if let Ok(catalog) = doc.catalog_mut() {

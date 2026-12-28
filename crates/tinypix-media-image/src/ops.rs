@@ -204,13 +204,13 @@ pub fn validate(tool_id: &str, inputs: &[PathBuf], params: &Value) -> Result<()>
             if !has_text && !has_image {
                 // Frozen default text "TinyPix" applies.
             }
-            if let Some(path) = scalar(params, "watermark") {
-                if !PathBuf::from(&path).is_file() {
-                    return Err(invalid(
-                        "image.watermark.missing",
-                        format!("水印图片不存在：{path}"),
-                    ));
-                }
+            if let Some(path) = scalar(params, "watermark")
+                && !PathBuf::from(&path).is_file()
+            {
+                return Err(invalid(
+                    "image.watermark.missing",
+                    format!("水印图片不存在：{path}"),
+                ));
             }
             if let Some(raw) = scalar(params, "opacity") {
                 match raw.trim().parse::<i32>() {
@@ -258,33 +258,31 @@ pub fn validate(tool_id: &str, inputs: &[PathBuf], params: &Value) -> Result<()>
         "image.batch" => {
             validate_color(params)?;
             validate_quality(params, "image.convert.quality-out-of-range")?;
-            if let Some(raw) = scalar(params, "width") {
-                if raw
+            if let Some(raw) = scalar(params, "width")
+                && raw
                     .trim()
                     .parse::<i32>()
                     .ok()
                     .map(|v| !(1..=32_768).contains(&v))
                     .unwrap_or(true)
-                {
-                    return Err(invalid(
-                        "image.resize.size-out-of-range",
-                        "宽高必须在 1–32768 px 之间。",
-                    ));
-                }
+            {
+                return Err(invalid(
+                    "image.resize.size-out-of-range",
+                    "宽高必须在 1–32768 px 之间。",
+                ));
             }
-            if let Some(raw) = scalar(params, "height") {
-                if raw
+            if let Some(raw) = scalar(params, "height")
+                && raw
                     .trim()
                     .parse::<i32>()
                     .ok()
                     .map(|v| !(1..=32_768).contains(&v))
                     .unwrap_or(true)
-                {
-                    return Err(invalid(
-                        "image.resize.size-out-of-range",
-                        "宽高必须在 1–32768 px 之间。",
-                    ));
-                }
+            {
+                return Err(invalid(
+                    "image.resize.size-out-of-range",
+                    "宽高必须在 1–32768 px 之间。",
+                ));
             }
         }
         "image.background" => {

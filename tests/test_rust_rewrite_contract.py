@@ -54,6 +54,7 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "crates/tinypix-media-pdf",
         "crates/tinypix-media-tools",
         "crates/tinypix-ipc",
+        "crates/tinypix-app",
     ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
@@ -85,6 +86,7 @@ def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
         "tinypix-media-pdf",
         "tinypix-media-tools",
         "tinypix-ipc",
+        "tinypix-app",
     ):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
@@ -236,3 +238,30 @@ def test_p6a_ipc_registers_all_40_executable_tools_and_typed_commands() -> None:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     handlers = [t["id"] for t in data["tools"] if t["handler"]]
     assert set(routed) == set(handlers)
+
+
+def test_p6b_tauri_shell_wires_typed_commands_offline() -> None:
+    app = ROOT / "crates" / "tinypix-app"
+    src = sorted((app / "src").rglob("*.rs")) if (app / "src").is_dir() else []
+    assert src, "tinypix-app"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in src)
+    for marker in (
+        "#[tauri::command]", "generate_handler", "AppServices", "job_progress",
+        "list_tools", "submit_job", "cancel_job", "get_settings",
+        "update_settings", "list_history", "clear_cache", "engine_status",
+        "portable.flag", "TinyPixError",
+    ):
+        assert marker in combined, marker
+    assert ".unwrap()" not in combined
+
+    config = (app / "tauri.conf.json").read_text(encoding="utf-8")
+    parsed = json.loads(config)
+    assert parsed["build"]["frontendDist"]
+    assert "devUrl" not in parsed["build"]
+    assert parsed["app"]["security"]["csp"]
+    # Only Tauri's local IPC pseudo-host is allowed; no remote URLs at runtime.
+    assert "https://" not in config
+    assert "http://" not in config.replace("ipc: http://ipc.localhost", "")
+    assert "updater" not in config.lower()
+    capabilities = list((app / "capabilities").glob("*.json"))
+    assert capabilities

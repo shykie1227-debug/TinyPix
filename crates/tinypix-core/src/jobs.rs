@@ -353,11 +353,10 @@ mod tests {
         for _ in 0..6 {
             if let Ok(Some(item)) =
                 tokio::time::timeout(std::time::Duration::from_secs(2), progress.recv()).await
+                && item.status == JobStatus::Canceled
             {
-                if item.status == JobStatus::Canceled {
-                    saw_canceled = true;
-                    break;
-                }
+                saw_canceled = true;
+                break;
             }
         }
         assert!(saw_canceled);

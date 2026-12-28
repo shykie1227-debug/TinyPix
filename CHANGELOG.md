@@ -6,6 +6,13 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P6b：Tauri 2 离线薄壳
+
+- **问题描述**：P6a 的组合根尚无桌面壳，40 工具与任务队列无法被 UI 调用；需要接入官方 Tauri 2 命令层与严格离线配置，同时避免引入自研 IPC、本地 HTTP 服务或远程资源。
+- **修改内容**：新增 `crates/tinypix-app`（`tauri 2` + `tauri-build 2` + `tauri-plugin-dialog 2`），含 `src/commands.rs` 10 个 `#[tauri::command]` 薄转接、`src/main.rs` 的 `portable_root_from_exe` / 日志 guard / `AppServices` 托管状态 / `job_progress` 事件转发、`tauri.conf.json`（1200×800 与 900×600 下限、严格 CSP、无 `devUrl`、无 updater、bundle 关闭）、`capabilities/default.json`、`frontend/dist/` 离线前端骨架（左栏/中预览/右参数/底部状态，仅本地 CSS/JS）、`frontend/ipc.ts` 类型客户端与本地 `icons/icon.png`；`tinypix-ipc::AppServices` 的进度流改为 `Mutex<Option<Receiver>>` 以保证 `tauri::State` 需要的 `Sync`；`.gitignore` 忽略 `crates/tinypix-app/gen/`；`tests/test_rust_rewrite_contract.py` 新增 P6b 离线机读契约；`PROJECT-INDEX.md` 更新；新增 `docs/rust-rewrite/P6B-TAURI.md`。依赖安全：workspace `rust-version` 提到 1.88，`plist` 升 1.11.0 带动 `quick-xml 0.42.0` 消除 RUSTSEC-2026-0194/0195，并同步把 11 处 `collapsible_if` 改为 let-chain 写法。
+- **效果验证**：先写契约得到 `2 failed, 11 passed` 红灯；`cargo check -p tinypix-app`、`cargo test --workspace` 172/172、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit --no-fetch`（0 漏洞）、Python 合同测试 47/47、`git diff --check` 全部通过。`cargo tree -i ureq` 确认其仅为 `ort-sys` 构建期依赖，运行时零联网。
+- **遗留**：React UI 1:1 重建与 10 个 UI/设置入口、`capture.record` 引擎、PDFium/ONNX 随包实测、Windows VM oracle 快照、P7 出包 CI。
+
 ### 2026-12-28 Rust 全面重构 P6a：类型化 IPC 与 40 工具执行器注册
 
 - **问题描述**：P1–P5 的 7 个 crate 尚无组合根，Tauri 2 外壳无法把 40 个已注册 handler 接到统一任务队列，前端也缺少可生成的 IPC 类型；需要先把 IPC 层做成不依赖 WebView 的纯 Rust，保证跨平台可测。

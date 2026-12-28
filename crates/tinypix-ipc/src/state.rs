@@ -5,7 +5,7 @@
 //! queue and resume) is unit-testable on any platform. The Tauri shell only has
 //! to call `bootstrap` once and hold the returned state in `tauri::State`.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use tinypix_core::{Config, JobProgress, JobQueueHandle, PortablePaths, Result, jobs::start_queue};
 use tinypix_infra::{HistoryRepository, PreviewCache, SettingsStore};
@@ -23,7 +23,8 @@ pub struct AppServices {
     pub history: Arc<HistoryRepository>,
     pub cache: PreviewCache,
     pub queue: JobQueueHandle,
-    progress: Option<mpsc::Receiver<JobProgress>>,
+    // Mutex keeps AppServices Sync so Tauri can hold it as managed state.
+    progress: Mutex<Option<mpsc::Receiver<JobProgress>>>,
 }
 
 impl AppServices {
@@ -49,13 +50,16 @@ impl AppServices {
             history,
             cache,
             queue,
-            progress: Some(progress),
+            progress: Mutex::new(Some(progress)),
         })
     }
 
     /// Hand the progress stream to the Tauri event forwarder exactly once.
-    pub fn take_progress_receiver(&mut self) -> Option<mpsc::Receiver<JobProgress>> {
-        self.progress.take()
+    pub fn take_progress_receiver(&self) -> Option<mpsc::Receiver<JobProgress>> {
+        self.progress
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .take()
     }
 
     pub fn config(&self) -> Result<Config> {
@@ -112,7 +116,7 @@ mod tests {
     async fn bootstrap_builds_all_services_and_single_progress_stream() {
         let dir = root();
         let paths = PortablePaths::from_root(dir.path()).expect("paths");
-        let mut services = AppServices::bootstrap(paths).expect("bootstrap");
+        let services = AppServices::bootstrap(paths).expect("bootstrap");
         assert_eq!(services.config().expect("config").max_concurrent_jobs, 2);
         assert!(services.take_progress_receiver().is_some());
         assert!(services.take_progress_receiver().is_none());
@@ -130,7 +134,7 @@ mod tests {
     async fn terminal_progress_updates_history() {
         let dir = root();
         let paths = PortablePaths::from_root(dir.path()).expect("paths");
-        let mut services = AppServices::bootstrap(paths).expect("bootstrap");
+        let services = AppServices::bootstrap(paths).expect("bootstrap");
         let rx = services.take_progress_receiver().expect("receiver");
         let request = tinypix_core::JobRequest::new(
             "video.convert",

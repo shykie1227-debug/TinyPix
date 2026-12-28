@@ -9,12 +9,13 @@ members = [
     "crates/tinypix-media-pdf",
     "crates/tinypix-media-tools",
     "crates/tinypix-ipc",
+    "crates/tinypix-app",
 ]
 
 [workspace.package]
 version = "4.0.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MIT"
 publish = false
 

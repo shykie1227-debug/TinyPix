@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Offline desktop workbench: local files and native dialogs only.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-title",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}
