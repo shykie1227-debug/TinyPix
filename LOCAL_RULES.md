@@ -45,19 +45,29 @@
 
 ## 4. 固定技术与设计边界
 
-- TinyPix 4.0 正式 UI 使用 C#、.NET 10、WinUI 3、Windows App SDK 2.2.0。
-- 架构为单进程模块化单体；不建立本地 Web 服务器、Web API 或独立后端服务。
-- 禁止 WebView、HTML/CSS/JavaScript UI 和第三方 UI 框架。
-- Pencil 与设计规格是正式 UI 的先行门槛；用户确认设计冻结前不得编写正式 WinUI 业务页面。
-- 旧 Tauri/React/Rust 代码保留为 3.5.1 行为基线，达到功能等价前不得删除。
+- **正式目标（`codex/rust-full-rewrite` 及后续主线）**：Rust 2024 edition + Tauri 2 +
+  React 19 / TypeScript / Vite 6 / Tailwind 4；单进程模块化单体（Tauri Shell +
+  feature-first Cargo workspace），不建立本地 Web 服务器、Web API 或独立后端服务。
+- **C# / .NET 10 / WinUI 3 / Windows App SDK 树仅作为已冻结的行为 oracle 与发行基线**
+  保留，在 50 工具全量功能等价验收通过前不得删除；既有 C# 架构合同测试继续对
+  oracle 生效。
+- Tauri WebView 只作为本地离线壳承载随包 HTML/CSS/JavaScript；禁止远程字体、
+  图标、图片、脚本、模型、语言包、CDN、在线预览与运行时资源下载。
+- Pencil 与设计规格是正式 UI 的先行门槛；设计冻结前不得编写正式业务页面。
+- 旧 Tauri/React/Rust 3.5.1 代码保留为行为基线，达到功能等价前不得删除。
 - 设计与依赖事实源见根 `DESIGN.md`。
 
 ## 5. 引擎、模型与许可证
 
-- PDF 栅格化只使用已冻结的 PDFtoImage/PDFium/SkiaSharp 组合；不得静默切换为其他渲染器。
+- 已冻结的 oracle 引擎组合为 PDFtoImage/PDFium/SkiaSharp（PDF 栅格化）、
+  YuNet/MODNet（证件照与背景移除）、Tesseract + 固定中英 `tessdata_fast`（OCR）、
+  ZXing.Net（二维码与条形码）；不得静默切换渲染器或识别引擎。
+- Rust 重构分支优先复用上述**同一批已冻结资产与成熟实现**：PDFium
+  （`pdfium-render`）、ONNX Runtime CPU（`ort` + 哈希匹配的 YuNet/MODNet 权重）、
+  Tesseract 与固定 `tessdata_fast`、ZXing（`zxing-rs`）、FFmpeg 8.1.2 受控 LGPL 构建。
+  任何引擎替换都必须同步登记 `design/DEPENDENCY-BASELINE.md`、`THIRD_PARTY_NOTICES`
+  并附与 oracle 的等价验证证据。
 - 证件照与背景移除只使用已冻结且哈希匹配的 YuNet/MODNet；不下载新模型，不建立身份库。
-- OCR 只使用随包的 Tesseract 与固定中英 `tessdata_fast`。
-- 二维码与条形码使用 ZXing.Net。
 - FFmpeg 8.1.2 只允许受控 LGPL 构建，禁止 GPL、nonfree、x264、x265 和 fdk-aac。
 - 依赖、模型、语言数据和原生 DLL 的版本、哈希、许可证与内存边界以
   `design/DEPENDENCY-BASELINE.md` 为准。
@@ -65,7 +75,7 @@
 
 ## 6. 运行时代码审计
 
-正式 C# 项目与发行目录必须检查并阻断：
+正式 Rust crate、C# oracle 项目与发行目录必须检查并阻断：
 
 - `HttpClient`、`WebClient`、`HttpWebRequest`、网络 `Socket`、邮件客户端等运行时外联。
 - Sentry、App Center、Application Insights、Mixpanel 等遥测 SDK。

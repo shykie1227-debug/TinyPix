@@ -6,6 +6,12 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P1：成熟 crate 内核与 §4 闸门解除
+
+- **问题描述**：P0 确认的 Rust 2024 + Tauri 2 + React 路线与 `LOCAL_RULES.md` §4/§5 冲突；用户裁决按最优方案执行并优先采用成熟方案、避免重复造轮子，需先解除约束闸门再交付 P1 最小可测内核。
+- **修改内容**：修订 `LOCAL_RULES.md` §4/§5/§6、`DESIGN.md` §2、`PROJECT-INDEX.md`、`AGENTS.md`（正式目标改为 Rust + Tauri，C# WinUI 树冻结为行为 oracle，离线/Portable/原文件保护/LGPL 底线不变）；新增 `Cargo.toml`/`Cargo.lock` 与 `crates/tinypix-core`、`crates/tinypix-infra`，采用 `thiserror`/`serde`/`ts-rs`/`tokio`/`tokio-util`/`rusqlite(bundled)`/`atomicwrites`/`sha2`/`tracing-appender`/`path-clean`；`scripts/generate_rust_tool_catalog.py` 从 oracle 生成 50 工具目录与 TS 绑定；新增 `tests/test_rust_rewrite_contract.py` 与 `docs/rust-rewrite/P1-CORE.md`；`.gitignore` 忽略 `/target/`。
+- **效果验证**：`cargo test --workspace` 25/25 通过、`cargo clippy --workspace --all-targets -- -D warnings` 与 `cargo fmt --all -- --check` 通过、Python 合同测试 40/40 通过、`git diff --check` 通过；核心/基础设施 crate 0 `.unwrap()`、0 网络与遥测依赖。Windows VM 运行时 oracle 仍待补采。
+
 ### 2026-12-28 Rust 全面重构 P0：基线冻结与工具等价矩阵
 
 - **问题描述**：用户确认全面转用 Rust 技术栈重构（Tauri 2 + React UI、50 工具全量等价、旧 C# 保留作 oracle、允许原生 crate），需先冻结基线与分支；同时发现 `LOCAL_RULES.md` §4 明确禁止 WebView/HTML UI 并锁定 WinUI 3，与已确认 UI 路线冲突，须在 P1 前裁决。

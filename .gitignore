@@ -22,6 +22,7 @@ desktop.ini
 *.bak
 src-tauri/target/
 src-tauri/gen/
+/target/
 logs/
 .trae/
 .superpowers/

@@ -1,7 +1,8 @@
 # TinyPix 项目快速检索目录
 
 > 用途：新分支、新 Agent、Windows VM 或中断恢复后，先用本文件在 60 秒内找到事实源、代码入口、测试和当前门禁。
-> 当前开发目标：**TinyPix 4.0 WinUI**；**旧 Tauri** 3.5.1 只作为行为基线保留，功能等价和 Windows 发布验收前不得删除。
+> 当前开发目标：**TinyPix 4.0 Rust 全面重构（Rust 2024 + Tauri 2 + React）**，分支 `codex/rust-full-rewrite`；
+> **TinyPix 4.0 WinUI**（C#/.NET 10/WinUI 3）树为已冻结的行为 oracle，**旧 Tauri** 3.5.1 为行为基线，功能等价和 Windows 发布验收前均不得删除。
 
 ## 0｜60 秒开始
 
@@ -18,8 +19,8 @@
 | 项目 | 当前事实 |
 |---|---|
 | 产品 | TinyPix 4.0，Windows 10 22H2 / Windows 11 x64，本地媒体工作站 |
-| 目标 UI | C#、.NET 10、WinUI 3、Windows App SDK 2.2.x |
-| 架构 | 单进程模块化单体：App → Core / Media / Infrastructure |
+| 目标 UI | Rust 2024 + Tauri 2 + React 19/TypeScript（离线本地 WebView 壳）；C# WinUI 3 树为冻结 oracle |
+| 架构 | 单进程模块化单体：Rust feature-first Cargo workspace（oracle：App → Core / Media / Infrastructure） |
 | 部署 | Unpackaged、自包含、文件夹发布；**Portable ZIP 为正式形态，单文件 `TinyPix.exe` 为可选附加产物**（见 `LOCAL_RULES.md` §2） |
 | 数据 | 仅保存路径、参数、任务与输出记录；源文件只读 |
 | 网络 | 运行时完全离线，无账号、遥测、更新检查或云服务 |
@@ -65,7 +66,13 @@
 ## 4｜代码目录速查
 
 ```text
-TinyPix.sln
+Cargo.toml                       Rust 重构 workspace（feature-first，正式目标）
+Cargo.lock                       Rust 依赖锁定
+crates/tinypix-core/             50 工具目录、类型化错误、Portable 路径、配置、任务队列
+crates/tinypix-infra/            原子设置、SQLite 历史、预览缓存、本地日志
+crates/tinypix-core/bindings/    ts-rs 生成的 IPC TS 绑定
+scripts/generate_rust_tool_catalog.py  从 oracle ToolCatalog.cs 生成 Rust 工具目录
+TinyPix.sln                      C# 行为 oracle（冻结，全量等价前不删）
 src/
 ├── TinyPix.App/             WinUI 组合根和正式 UI（Shell 已成型，业务页绑定待补）
 ├── TinyPix.Core/            业务模型、接口、校验、工具目录、任务队列
@@ -81,7 +88,7 @@ tests/
 design/                      Pencil、功能矩阵、UI 规格、控件映射、导出图
 docs/architecture/           ADR、实现状态、Windows 门禁
 docs/DELIVERY-2026-10-14.md  产物清单、打包命令、干净机验证步骤
-docs/rust-rewrite/           Rust 全面重构 P0 基线与 50 工具等价矩阵（分支 codex/rust-full-rewrite；§4 约束待裁决）
+docs/rust-rewrite/           Rust 全面重构 P0 基线与 50 工具等价矩阵（分支 codex/rust-full-rewrite；§4 已按方案 A 修订）
 docs/PHASE-CLOSEOUT-*.md     阶段交接报告（最新：2026-10-14）
 docs/SURVEY-2026-09-28.md    仓库完整调研：盘点、演进、技术栈、同类对比、分阶段计划
 assets/Portable/             Portable 发布目录模板
@@ -107,7 +114,10 @@ rg -n "尚未|未完成|未验证|Gated|gate" docs/architecture design --glob '!
 ### 跨平台合同
 
 ```bash
-python3 -m pytest -q tests/test_v4_design_contracts.py tests/test_v4_architecture_contract.py
+python3 -m pytest -q tests/test_v4_design_contracts.py tests/test_v4_architecture_contract.py tests/test_rust_rewrite_contract.py
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
 git diff --check
 ```
 
