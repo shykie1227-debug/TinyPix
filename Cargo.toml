@@ -5,6 +5,7 @@ members = [
     "crates/tinypix-infra",
     "crates/tinypix-media-video",
     "crates/tinypix-media-image",
+    "crates/tinypix-media-idphoto",
 ]
 
 [workspace.package]
@@ -17,6 +18,8 @@ publish = false
 [workspace.dependencies]
 tinypix-core = { path = "crates/tinypix-core" }
 tinypix-infra = { path = "crates/tinypix-infra" }
+tinypix-media-image = { path = "crates/tinypix-media-image" }
+tinypix-media-idphoto = { path = "crates/tinypix-media-idphoto" }
 
 # Mature, widely used crates only — do not hand-roll serialization, SQLite,
 # atomic writes, async cancellation, hashing, or logging.
@@ -37,6 +40,7 @@ ts-rs = { version = "10.0", features = ["serde-json-impl"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 time = "0.3.47"
 tempfile = "3"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "tiff", "gif"] }
 
 [profile.release]
 # 3.5.1 VM 实证：opt-level=3 会在 6 GB Windows 构建 VM 触发 LLVM 内存尖峰。

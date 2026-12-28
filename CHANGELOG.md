@@ -6,6 +6,12 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P4b：智能证件照 3 工具
+
+- **问题描述**：`idphoto.create/check/print` 依赖 7 个冻结模板、YuNet/MODNet ONNX 推理与 6"/5" 排版，须保持模型哈希锁定、单会话 CPU 推理、零联网与 C# 错误码。
+- **修改内容**：新增 `crates/tinypix-media-idphoto` 并加入 workspace，采用成熟 `ort 2.0.0-rc.15`（`load-dynamic` + 显式关闭 telemetry）与 `image`/`atomicwrites`；实现 `templates.rs`（7 模板）、`layout.rs`（校验/排版/命名）、`onnx.rs`（320×320 letterbox 与 ≥0.90 解码、512×512 预处理与双线性上采样、模型 SHA-256 门禁、`OnceLock<Mutex<Session>>` 串行推理）、`lib.rs`（`IdPhotoExecutor` 三工具）；扩展 `tests/test_rust_rewrite_contract.py` 锁定 3 工具、7 模板与 2 个冻结模型哈希，并允许显式 `.with_telemetry(false)`；新增 `docs/rust-rewrite/P4B-IDPHOTO.md`。
+- **效果验证**：`cargo test --workspace` 105/105 通过（含预处理/后处理、模型哈希拒绝、缺失引擎结构化报错、6 英寸排版真实渲染）、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit --no-fetch`（0 漏洞）、Python 合同测试 43/43、`git diff --check` 全部通过；新 crate 0 `.unwrap()`、0 `unsafe`、0 网络依赖。
+
 ### 2026-12-28 Rust 全面重构 P4a：图片处理 11 工具
 
 - **问题描述**：C# oracle `src/TinyPix.Media/Images/` 的 11 个 handler 需迁移至 Rust，且必须复用成熟图像生态（编解码、EXIF、图像滤波、原子写）而非自研，同时保留 100 MP 上限、冻结后缀、` (n)` 避让与 C# 错误码。

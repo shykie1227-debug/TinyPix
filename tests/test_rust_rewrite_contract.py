@@ -50,6 +50,7 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "crates/tinypix-infra",
         "crates/tinypix-media-video",
         "crates/tinypix-media-image",
+        "crates/tinypix-media-idphoto",
     ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
@@ -77,6 +78,7 @@ def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
         "tinypix-infra",
         "tinypix-media-video",
         "tinypix-media-image",
+        "tinypix-media-idphoto",
     ):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
@@ -84,8 +86,11 @@ def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
         combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
         assert "thiserror" in combined or "TinyPixError" in combined
         assert ".unwrap()" not in combined, crate
+        # Explicitly disabling ONNX Runtime telemetry is allowed; enabling any
+        # network/telemetry client is not.
+        sanitized = combined.replace(".with_telemetry(false)", "")
         for forbidden in ("reqwest", "ureq", "hyper", "HttpClient", "sentry", "telemetry"):
-            assert forbidden not in combined, (crate, forbidden)
+            assert forbidden not in sanitized, (crate, forbidden)
 
 
 def test_portable_and_source_protection_red_lines_are_implemented() -> None:
@@ -142,3 +147,23 @@ def test_p4a_image_crate_covers_all_11_tools_and_frozen_suffixes() -> None:
     for suffix in ("_缩放", "_裁切", "_旋转", "_翻转", "_转换", "_压缩", "_调色", "_水印", "_已清理", "_批量", "_背景", "_联系表", "_拼图"):
         assert suffix in combined, suffix
     assert "100_000_000" in combined, "100 MP frozen pixel cap"
+
+
+def test_p4b_idphoto_crate_covers_3_tools_and_frozen_model_hashes() -> None:
+    src = RUST_ROOT / "tinypix-media-idphoto" / "src"
+    files = sorted(src.rglob("*.rs"))
+    assert files, "tinypix-media-idphoto"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    for tool_id in ("idphoto.create", "idphoto.check", "idphoto.print"):
+        assert f'"{tool_id}"' in combined, tool_id
+    for preset in (
+        "office-1in", "office-2in", "cn-passport-travel", "us-visa",
+        "de-schengen-short", "jp-visa-cn", "ca-trv-paper",
+    ):
+        assert f'"{preset}"' in combined, preset
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for model_hash in (
+        data["artifact_sha256"]["Models/Face/face_detection_yunet_2023mar.onnx"],
+        data["artifact_sha256"]["Models/Portrait/modnet_photographic_portrait_matting.onnx"],
+    ):
+        assert model_hash in combined, model_hash
