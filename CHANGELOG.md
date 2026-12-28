@@ -6,6 +6,13 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构：阶段交接文档与远端同步
+
+- **问题描述**：P0–P7 交付链路闭环后，缺少一份面向中断恢复与跨 Agent 的最新交接文档；`PROJECT-INDEX.md` 的「中断恢复」仍指向 2026-10-14 旧阶段报告，另有一条本机绝对路径与虚拟机厂商名；`codex/rust-full-rewrite` 分支尚未同步到远端。
+- **修改内容**：新增 `docs/rust-rewrite/HANDOFF.md`（状态快照、与远端 main 的差异、12 个提交与 9 个 crate 清单、关键决策与离线/Portable/LGPL 红线、门禁结果、6 项未完成/阻塞、恢复 SOP、文档索引）；`PROJECT-INDEX.md` 第 4 条改指向 HANDOFF、`docs/rust-rewrite/` 索引补 P0–P7、脱敏本机 SDK 路径与虚拟机厂商名；推送分支并建立 upstream 跟踪。
+- **效果验证**：Python 合同 + 打包器测试 52 passed；`git diff --check` 通过；隐私串扫描确认交接文档与索引不含本机绝对路径、账号、邮箱、仓库地址或访问凭据；远端分支与本地 HEAD 一致。
+- **遗留**：见 `docs/rust-rewrite/HANDOFF.md` 第 5 节（React UI 1:1 重建、`capture.record` 引擎、随包引擎实测、Windows 干净机验收、C# oracle 运行时快照、CI 真机验证）。
+
 ### 2026-12-28 Rust 全面重构 P7：Rust CI 与 Portable 出包链路
 
 - **问题描述**：`build-exe.yml` 的 .NET/WinUI 出包链路因 NU1902/NU1903 + `TreatWarningsAsErrors` 自 2026-10-21 起连续失败；Rust 重构需要自己的 CI、Portable ZIP、SBOM 与构建清单，并复用既有布局门禁而非另造一套。

@@ -9,7 +9,7 @@
 1. 确认仓库：`git rev-parse --show-toplevel` 应返回当前项目根目录（Windows 使用实际克隆路径）。
 2. 确认状态：`git status --short --branch`，不得覆盖其他分支或工作区的未提交改动。
 3. 先读硬约束：[LOCAL_RULES.md](LOCAL_RULES.md)。
-4. 中断恢复先看最新阶段交接：[PHASE-CLOSEOUT-2026-10-14.md](docs/PHASE-CLOSEOUT-2026-10-14.md)（含 VM 操作坑与出包命令）。
+4. 中断恢复先看最新阶段交接：[HANDOFF.md](docs/rust-rewrite/HANDOFF.md)（Rust 重构 P0–P7 状态、门禁与未完成项）；旧 [PHASE-CLOSEOUT-2026-10-14.md](docs/PHASE-CLOSEOUT-2026-10-14.md) 仅作 VM 操作坑与出包命令参考。
 5. 按任务查下方“任务到文件路由”，只加载相关文件。
 6. `.pen` 文件只能通过 Pencil MCP 读取或修改，禁止用文本工具解析。
 7. 宣布完成前读取：[UI 质量门禁](design/UI-QUALITY-GATE.md) 与 [Windows 可行性门禁](docs/architecture/WINDOWS-FEASIBILITY-GATE.md)。
@@ -100,7 +100,7 @@ tests/
 design/                      Pencil、功能矩阵、UI 规格、控件映射、导出图
 docs/architecture/           ADR、实现状态、Windows 门禁
 docs/DELIVERY-2026-10-14.md  产物清单、打包命令、干净机验证步骤
-docs/rust-rewrite/           Rust 全面重构 P0–P6b 基线、等价矩阵与阶段报告（分支 codex/rust-full-rewrite）
+docs/rust-rewrite/           Rust 全面重构 P0–P7 基线、等价矩阵、阶段报告与 HANDOFF.md 交接（分支 codex/rust-full-rewrite）
 docs/PHASE-CLOSEOUT-*.md     阶段交接报告（最新：2026-10-14）
 docs/SURVEY-2026-09-28.md    仓库完整调研：盘点、演进、技术栈、同类对比、分阶段计划
 assets/Portable/             Portable 发布目录模板
@@ -134,9 +134,9 @@ git diff --check
 ```
 
 macOS 上 pytest 需加 `--basetemp=/tmp/pytest-tp`（默认临时目录在沙箱下报 EEXIST）。
-Core / Media / Infrastructure 三个 `net10.0` 库在 macOS 也能编译和测试，SDK 在
-`/Users/huashu/TinyPix/.workbuddy/tools/dotnet`；App 项目只能 restore（`-p:EnableWindowsTargeting=true`），
-**出 exe 必须用 Parallels `Windows 10` VM**，细节见 `docs/PHASE-CLOSEOUT-2026-10-14.md` 第 3 节。
+Core / Media / Infrastructure 三个 `net10.0` 库在 macOS 也能编译和测试，SDK 位于本机 WorkBuddy 工具目录
+（具体路径在本机工具配置中查阅，不写入仓库）；App 项目只能 restore（`-p:EnableWindowsTargeting=true`），
+**出 exe 必须用 Windows 10 虚拟机**，细节见 `docs/PHASE-CLOSEOUT-2026-10-14.md` 第 3 节。
 
 ### Windows 上的新架构
 
