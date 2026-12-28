@@ -1,4 +1,5 @@
 pub mod cache;
+pub mod ffmpeg;
 pub mod history;
 pub mod logging;
 pub mod settings;

@@ -3,6 +3,7 @@ pub mod error;
 pub mod jobs;
 pub mod paths;
 pub mod tools;
+pub mod validation;
 
 pub use config::Config;
 pub use error::{Result, TinyPixError};

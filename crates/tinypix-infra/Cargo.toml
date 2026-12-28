@@ -19,6 +19,7 @@ rusqlite.workspace = true
 sha2.workspace = true
 hex.workspace = true
 atomicwrites.workspace = true
+ts-rs.workspace = true
 chrono.workspace = true
 
 [dev-dependencies]
