@@ -6,6 +6,12 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P0：基线冻结与工具等价矩阵
+
+- **问题描述**：用户确认全面转用 Rust 技术栈重构（Tauri 2 + React UI、50 工具全量等价、旧 C# 保留作 oracle、允许原生 crate），需先冻结基线与分支；同时发现 `LOCAL_RULES.md` §4 明确禁止 WebView/HTML UI 并锁定 WinUI 3，与已确认 UI 路线冲突，须在 P1 前裁决。
+- **修改内容**：从 `main`（`ac5a552`）新建分支 `codex/rust-full-rewrite`；新增 `docs/rust-rewrite/P0-BASELINE.md`（项目档案、决策、闸门、复盘卡）、`baseline-manifest.json`（50 工具机读契约、产物/模型 SHA-256、portable 边界、CI 现状）、`TOOL-EQUIVALENCE-MATRIX.md`（50 工具逐项映射与 oracle 流程）；`PROJECT-INDEX.md` 补该目录入口。未改动 `LOCAL_RULES.md`、未触碰 `main` 与远端。
+- **效果验证**：源码核对 50 目录工具 / 40 已注册 handler（校正既有文档「46」口径）/ 27 项可复用 3.5.1 Rust 能力；产物与模型 SHA-256 与 `docs/DELIVERY-2026-10-21.md` 一致；静态契约 50/50 冻结，运行时 oracle 因 macOS 沙箱无法启动 Windows exe 列为 VM 前置项。
+
 ### 2026-10-21 Windows 10 虚拟机从 443 GB 压到 74 GB + 配置调优
 
 - **空间回收（−369 GB）**：`.pvm` 443 GB → **74 GB**，镜像 73.73 GB；宿主可用 5.3 GB → 378 GB。

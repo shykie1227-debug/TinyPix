@@ -81,6 +81,7 @@ tests/
 design/                      Pencil、功能矩阵、UI 规格、控件映射、导出图
 docs/architecture/           ADR、实现状态、Windows 门禁
 docs/DELIVERY-2026-10-14.md  产物清单、打包命令、干净机验证步骤
+docs/rust-rewrite/           Rust 全面重构 P0 基线与 50 工具等价矩阵（分支 codex/rust-full-rewrite；§4 约束待裁决）
 docs/PHASE-CLOSEOUT-*.md     阶段交接报告（最新：2026-10-14）
 docs/SURVEY-2026-09-28.md    仓库完整调研：盘点、演进、技术栈、同类对比、分阶段计划
 assets/Portable/             Portable 发布目录模板
