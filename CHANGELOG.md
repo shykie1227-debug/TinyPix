@@ -10,7 +10,7 @@
 
 - **问题描述**：3.5.1 的 FFmpeg 内嵌引擎校验/原子落盘、进度与 ffprobe 解析、输入与输出校验已在 Windows 真机验证（120 项 Rust 单测），全面重构不应重写这些能力，同时需消除旧版 `%APPDATA%`/`PATH` 回退与手写临时文件逻辑。
 - **修改内容**：迁入 `validation.rs` → `tinypix-core/src/validation.rs`（14 测试）、`ffmpeg_manager.rs` 核心解析与 SHA-256 引擎释放 → `tinypix-infra/src/ffmpeg.rs`（30 测试，改用 `atomicwrites`，新增 `ts-rs` IPC 绑定，引擎解析限定 `portable.flag` 目录），并新增 `tinypix-infra/build.rs` 承接 3.5.1 同源引擎内嵌阶段；新增 `docs/rust-rewrite/P2-LEGACY-MIGRATION.md`。
-- **效果验证**：`cargo test --workspace` 70/70 通过、`cargo clippy --workspace --all-targets -- -D warnings` 与 `cargo fmt --all -- --check` 通过、Python 合同测试 40/40 通过、`git diff --check` 通过；迁移代码 0 `.unwrap()`、0 网络/遥测依赖。
+- **效果验证**：`cargo test --workspace` 70/70 通过、`cargo clippy --workspace --all-targets -- -D warnings` 与 `cargo fmt --all -- --check` 通过、Python 合同测试 40/40 通过、`git diff --check` 通过；迁移代码 0 `.unwrap()`、0 网络/遥测依赖。另经 `cargo audit` 将 `rusqlite` 升到 0.41、`time` 升到 0.3.47、移除未使用且已 unmaintained 的 `chrono`，复测 0 漏洞 0 警告。
 
 ### 2026-12-28 Rust 全面重构 P1：成熟 crate 内核与 §4 闸门解除
 

@@ -22,6 +22,7 @@
 - 引擎字节 SHA-256 校验、写入后二次校验、并发释放保留有效赢家。
 - 便携目录外无引擎回退（不再写 `%APPDATA%`、不再查系统 `PATH`），与 `LOCAL_RULES.md` §1/§2 一致。
 - 所有迁移代码 0 `.unwrap()`、0 网络依赖、0 `unsafe`。
+- 依赖安全：首轮 `cargo audit` 发现 `libsqlite3-sys 0.30.1`（CVE-2026-119375）与 `time 0.3.45`（RUSTSEC-2026-0009），且 `chrono` 已标记 unmaintained；升级 `rusqlite` 至 `0.41`（含 `libsqlite3-sys 0.39`）、`time` 至 `0.3.47`，移除未使用的 `chrono`。复测 `cargo audit` 0 漏洞、0 警告。
 
 ## 三、验证门禁
 
