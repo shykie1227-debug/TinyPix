@@ -722,6 +722,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinypix-media-video"
+version = "4.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tinypix-core",
+ "tinypix-infra",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "tokio"
 version = "1.55.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

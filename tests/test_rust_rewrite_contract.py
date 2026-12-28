@@ -45,7 +45,11 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "ts-rs",
     ):
         assert crate in cargo, crate
-    for member in ("crates/tinypix-core", "crates/tinypix-infra"):
+    for member in (
+        "crates/tinypix-core",
+        "crates/tinypix-infra",
+        "crates/tinypix-media-video",
+    ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
 
@@ -67,7 +71,7 @@ def test_core_catalog_matches_frozen_50_tool_contract() -> None:
 
 
 def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
-    for crate in ("tinypix-core", "tinypix-infra"):
+    for crate in ("tinypix-core", "tinypix-infra", "tinypix-media-video"):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
         assert files, crate
@@ -92,3 +96,26 @@ def test_portable_and_source_protection_red_lines_are_implemented() -> None:
     )
     for marker in ("settings.json", "tinypix.db", "Cache", "Logs"):
         assert marker in infra, marker
+
+
+def test_p3_video_crate_covers_all_12_tools_with_lgpl_only_encoders() -> None:
+    src = RUST_ROOT / "tinypix-media-video" / "src"
+    files = sorted(src.rglob("*.rs"))
+    assert files, "tinypix-media-video"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+
+    video_tools = [
+        "video.convert", "video.compress", "video.gif", "video.trim",
+        "video.split", "video.merge", "video.geometry", "video.speed-volume",
+        "video.audio", "video.overlay", "video.frames", "video.metadata",
+    ]
+    for tool_id in video_tools:
+        assert f'"{tool_id}"' in combined, tool_id
+
+    for suffix in ("_转换", "_压缩", "_GIF", "_剪辑", "_片段_", "_合并", "_画面调整"):
+        assert suffix in combined, suffix
+
+    # LGPL gate: forbidden GPL / nonfree encoders must never appear as literals.
+    for forbidden in ('"libx264"', '"libx265"', '"libfdk-aac"'):
+        assert forbidden not in combined, forbidden
+    assert '"libopenh264"' in combined

@@ -69,7 +69,8 @@
 Cargo.toml                       Rust 重构 workspace（feature-first，正式目标）
 Cargo.lock                       Rust 依赖锁定
 crates/tinypix-core/             50 工具目录、类型化错误、Portable 路径、配置、任务队列
-crates/tinypix-infra/            原子设置、SQLite 历史、预览缓存、本地日志
+crates/tinypix-infra/            原子设置、SQLite 历史、预览缓存、本地日志、受控 LGPL FFmpeg 引擎
+crates/tinypix-media-video/      P3 视频 + GIF 12 工具等价实现与 FFmpeg 执行器
 crates/tinypix-core/bindings/    ts-rs 生成的 IPC TS 绑定
 scripts/generate_rust_tool_catalog.py  从 oracle ToolCatalog.cs 生成 Rust 工具目录
 TinyPix.sln                      C# 行为 oracle（冻结，全量等价前不删）
@@ -88,7 +89,7 @@ tests/
 design/                      Pencil、功能矩阵、UI 规格、控件映射、导出图
 docs/architecture/           ADR、实现状态、Windows 门禁
 docs/DELIVERY-2026-10-14.md  产物清单、打包命令、干净机验证步骤
-docs/rust-rewrite/           Rust 全面重构 P0–P2 基线、等价矩阵与阶段报告（分支 codex/rust-full-rewrite）
+docs/rust-rewrite/           Rust 全面重构 P0–P3 基线、等价矩阵与阶段报告（分支 codex/rust-full-rewrite）
 docs/PHASE-CLOSEOUT-*.md     阶段交接报告（最新：2026-10-14）
 docs/SURVEY-2026-09-28.md    仓库完整调研：盘点、演进、技术栈、同类对比、分阶段计划
 assets/Portable/             Portable 发布目录模板

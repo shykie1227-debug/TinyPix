@@ -6,6 +6,12 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P3：视频 + GIF 12 工具等价实现
+
+- **问题描述**：C# oracle `src/TinyPix.Media/Video/` 的 12 个 handler 需要在 Rust 侧按参数、输出命名、校验错误码与 LGPL 编码器逐条等价，且必须复用 P2 已迁入的引擎释放与进度解析，避免重写与 GPL 依赖混入。
+- **修改内容**：新增 `crates/tinypix-media-video` 并加入 workspace（`lgpl.rs`、`naming.rs`、`params.rs`、`args.rs`、`runner.rs`、`lib.rs`），实现 `VideoExecutor`（`JobExecutor`）；逐条平移 `LgplVideoCodec`、`VideoOutputNaming` 与 12 个 handler 的纯参数构建与校验，保留 C# 错误码；进程执行采用 Tokio + `io-util` 增量进度、取消即杀子进程，执行前经 `assert_lgpl_plan` 与 `reject_same_as_inputs` 双重门禁；扩展 `tests/test_rust_rewrite_contract.py` 锁定 12 工具与禁止编码器字面量；新增 `docs/rust-rewrite/P3-VIDEO-GIF.md`。
+- **效果验证**：`cargo test --workspace` 87/87 通过（core 35 + infra 35 + video 17）、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit`（0 漏洞 0 警告）、Python 合同测试 41/41、`git diff --check` 全部通过；新 crate 0 `.unwrap()`、0 `unsafe`、0 网络依赖。Windows VM 运行时输出/SHA-256 等价快照仍待补采，故本阶段验收范围为静态契约等价与进程执行能力。
+
 ### 2026-12-28 Rust 全面重构 P2（首批）：3.5.1 已验证资产迁入
 
 - **问题描述**：3.5.1 的 FFmpeg 内嵌引擎校验/原子落盘、进度与 ffprobe 解析、输入与输出校验已在 Windows 真机验证（120 项 Rust 单测），全面重构不应重写这些能力，同时需消除旧版 `%APPDATA%`/`PATH` 回退与手写临时文件逻辑。
