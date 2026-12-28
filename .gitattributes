@@ -1,0 +1,3 @@
+# ts-rs emits a trailing space in multi-line type declarations; generated
+# bindings must not trip `git diff --check`.
+crates/*/bindings/*.ts -whitespace

@@ -1,0 +1,25 @@
+[package]
+name = "tinypix-ipc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tinypix-core.workspace = true
+tinypix-infra.workspace = true
+tinypix-media-video.workspace = true
+tinypix-media-image.workspace = true
+tinypix-media-idphoto.workspace = true
+tinypix-media-pdf.workspace = true
+tinypix-media-tools.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ts-rs.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -6,6 +6,13 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P6a：类型化 IPC 与 40 工具执行器注册
+
+- **问题描述**：P1–P5 的 7 个 crate 尚无组合根，Tauri 2 外壳无法把 40 个已注册 handler 接到统一任务队列，前端也缺少可生成的 IPC 类型；需要先把 IPC 层做成不依赖 WebView 的纯 Rust，保证跨平台可测。
+- **修改内容**：新增 `crates/tinypix-ipc`（`router.rs` 冻结 `ROUTER_TOOLS: [&str; 40]` + `ExecutorRouter` 把 40 工具映射到 5 个领域执行器；`state.rs` 的 `AppServices::bootstrap` 串起 portable 校验/设置/SQLite 历史/预览缓存/有界队列/未完成恢复 + `forward_progress` 终态落库；`commands.rs` 提供 5 个 `ts-rs` DTO 与 `list_tools`/`submit_job`/`cancel_job`/`get_settings`/`update_settings`/`list_history`/`clear_cache`/`clear_engine_cache`/`engine_status`），并入库 6 份自动生成的 TS 绑定；`Cargo.toml` 扩展 workspace 与 2 条 path 依赖；`tests/test_rust_rewrite_contract.py` 新增 P6a 契约（解析 `ROUTER_TOOLS` 与冻结清单 40 个 handler 做集合比对）；`PROJECT-INDEX.md` 更新索引与进度；新增 `docs/rust-rewrite/P6A-IPC.md`。
+- **效果验证**：先写契约得到 `3 failed, 9 passed` 红灯再实现；`cargo test -p tinypix-ipc` 15 passed、`cargo test --workspace` 171/171、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo fmt --all -- --check`、`cargo audit --no-fetch`（0 漏洞）、Python 合同测试 46/46、`git diff --check` 全部通过；新 crate 0 `.unwrap()`、0 `unsafe`、0 网络/遥测客户端、无本地 HTTP 服务。
+- **遗留**：P6b Tauri 2 `#[tauri::command]` 薄壳与 React UI 接线；`capture.record` 引擎与 Windows VM oracle 快照。
+
 ### 2026-12-28 Rust 全面重构 P5：PDF 8 工具 + 码/文件/录屏 6 工具
 
 - **问题描述**：C# oracle `src/TinyPix.Media/Pdf/`、`Tools/` 与 `Capture/` 的 14 个 handler 需在 Rust 侧等价；PDF 签名/加密硬阻止、`confirmLossy`、150/300 DPI 栅格化、6 码制、流式哈希、批量改名与录屏冻结参数均不得漂移，且必须优先复用成熟 crate。

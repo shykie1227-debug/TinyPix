@@ -8,6 +8,7 @@ members = [
     "crates/tinypix-media-idphoto",
     "crates/tinypix-media-pdf",
     "crates/tinypix-media-tools",
+    "crates/tinypix-ipc",
 ]
 
 [workspace.package]
@@ -23,6 +24,8 @@ tinypix-infra = { path = "crates/tinypix-infra" }
 tinypix-media-image = { path = "crates/tinypix-media-image" }
 tinypix-media-idphoto = { path = "crates/tinypix-media-idphoto" }
 tinypix-media-pdf = { path = "crates/tinypix-media-pdf" }
+tinypix-media-video = { path = "crates/tinypix-media-video" }
+tinypix-media-tools = { path = "crates/tinypix-media-tools" }
 
 # Mature, widely used crates only — do not hand-roll serialization, SQLite,
 # atomic writes, async cancellation, hashing, or logging.

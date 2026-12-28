@@ -2355,6 +2355,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinypix-ipc"
+version = "4.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tinypix-core",
+ "tinypix-infra",
+ "tinypix-media-idphoto",
+ "tinypix-media-image",
+ "tinypix-media-pdf",
+ "tinypix-media-tools",
+ "tinypix-media-video",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "ts-rs",
+]
+
+[[package]]
 name = "tinypix-media-idphoto"
 version = "4.0.0"
 dependencies = [

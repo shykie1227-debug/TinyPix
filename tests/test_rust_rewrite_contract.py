@@ -53,6 +53,7 @@ def test_workspace_uses_mature_crates_and_rust_2024() -> None:
         "crates/tinypix-media-idphoto",
         "crates/tinypix-media-pdf",
         "crates/tinypix-media-tools",
+        "crates/tinypix-ipc",
     ):
         assert member in cargo
         assert (ROOT / member / "Cargo.toml").is_file()
@@ -83,6 +84,7 @@ def test_runtime_crates_have_typed_errors_no_unwrap_and_no_network() -> None:
         "tinypix-media-idphoto",
         "tinypix-media-pdf",
         "tinypix-media-tools",
+        "tinypix-ipc",
     ):
         src = RUST_ROOT / crate / "src"
         files = sorted(src.rglob("*.rs"))
@@ -207,3 +209,30 @@ def test_p5b_tools_crate_covers_6_tools_and_frozen_defaults() -> None:
         "1024 * 1024", "512", "此电脑缺少可用的 Windows H.264 编码器",
     ):
         assert marker in combined, marker
+
+
+def test_p6a_ipc_registers_all_40_executable_tools_and_typed_commands() -> None:
+    ipc = RUST_ROOT / "tinypix-ipc" / "src"
+    files = sorted(ipc.rglob("*.rs"))
+    assert files, "tinypix-ipc"
+    combined = "\n".join(path.read_text(encoding="utf-8") for path in files)
+    for marker in (
+        "ExecutorRouter", "AppServices", "list_tools", "submit_job",
+        "cancel_job", "get_settings", "update_settings", "list_history",
+        "clear_cache", "engine_status", "ts_rs::TS", "portable.flag",
+    ):
+        assert marker in combined, marker
+
+    # The router must own exactly the 40 executable handlers from the frozen
+    # oracle catalog -- no more, no less, and no duplication.
+    router = (ipc / "router.rs").read_text(encoding="utf-8")
+    assert "pub const ROUTER_TOOLS: [&str; 40]" in router
+    import re
+
+    block = router.split("pub const ROUTER_TOOLS: [&str; 40] = [", 1)[1].split("];", 1)[0]
+    routed = re.findall(r'"([^"]+)"', block)
+    assert len(routed) == 40
+    assert len(set(routed)) == 40
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    handlers = [t["id"] for t in data["tools"] if t["handler"]]
+    assert set(routed) == set(handlers)
