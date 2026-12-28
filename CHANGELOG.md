@@ -6,6 +6,13 @@
 
 ## 变更记录
 
+### 2026-12-28 Rust 全面重构 P7：Rust CI 与 Portable 出包链路
+
+- **问题描述**：`build-exe.yml` 的 .NET/WinUI 出包链路因 NU1902/NU1903 + `TreatWarningsAsErrors` 自 2026-10-21 起连续失败；Rust 重构需要自己的 CI、Portable ZIP、SBOM 与构建清单，并复用既有布局门禁而非另造一套。
+- **修改内容**：新增 `.github/workflows/build-rust.yml`（`gates` job 跑 fmt/clippy/test/Python 合同/LGPL 字面量扫描/cargo audit；`package-win` job 跑 `cargo build --release -p tinypix-app`、`Get-FfmpegEngine.ps1`、打包器、`verify-portable-layout.ps1` 与 artifact 上传）、`scripts/package_rust_portable.py`（标准库实现：模板复制、Rust 形状 `Config/settings.json`、`TinyPix.exe`、随包引擎/许可证、CycloneDX 1.5 SBOM、dependencies.json、build-manifest.json、确定性 ZIP + SHA-256）、`tests/test_rust_portable_package.py` 4 项布局/清单/哈希测试；`tests/test_rust_rewrite_contract.py` 新增 P7 契约（禁止 `setup-dotnet`/`dotnet build`/`msbuild`，禁止打包器联网）；`PROJECT-INDEX.md` 更新命令与进度；新增 `docs/rust-rewrite/P7-PACKAGING.md`。
+- **效果验证**：先写契约得到 `1 failed, 13 passed` 红灯；Python 合同 + 打包器测试 52/52、端到端打包冒烟（26 个包内文件、634 个 SBOM 组件、ZIP 与 `.sha256` 一致）、`git diff --check` 通过；P6b 的 Rust 全量门禁保持不变。
+- **遗留**：Windows 干净机断网/缩放/只读目录/注册表门禁，React UI 1:1 重建与 10 个 UI/设置入口，`capture.record` 引擎，PDFium/ONNX 随包实测与 C# oracle 运行时快照。
+
 ### 2026-12-28 Rust 全面重构 P6b：Tauri 2 离线薄壳
 
 - **问题描述**：P6a 的组合根尚无桌面壳，40 工具与任务队列无法被 UI 调用；需要接入官方 Tauri 2 命令层与严格离线配置，同时避免引入自研 IPC、本地 HTTP 服务或远程资源。

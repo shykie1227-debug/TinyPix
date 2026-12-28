@@ -25,7 +25,7 @@
 | 数据 | 仅保存路径、参数、任务与输出记录；源文件只读 |
 | 网络 | 运行时完全离线，无账号、遥测、更新检查或云服务 |
 | 迁移 | 已于 2026-09-29 首次真正编译通过；Phase 1–5 全部 50 工具 handler 已实现（视频 11 + GIF 1 + 图片 11 + 码 2 + 文件 4 + 录屏 1 + PDF 8 + 证件照 3 + 生成器等）；VM 全量验证通过 |
-| Rust 重构进度 | `codex/rust-full-rewrite`：P0–P6b 已完成，9 个 crate 覆盖 oracle 40 个已注册 handler（P3 视频/GIF 12 + P4a 图片 11 + P4b 证件照 3 + P5a PDF 8 + P5b 工具箱 6），P6a 类型化 IPC/40 工具路由、P6b Tauri 2 离线薄壳已接线；React UI 1:1 重建与 10 个 UI/设置入口、P7 出包/CI 未开始，`capture.record` 引擎未接线 |
+| Rust 重构进度 | `codex/rust-full-rewrite`：P0–P7 交付链路已完成，9 个 crate 覆盖 oracle 40 个已注册 handler（P3 视频/GIF 12 + P4a 图片 11 + P4b 证件照 3 + P5a PDF 8 + P5b 工具箱 6），P6a 类型化 IPC/40 工具路由、P6b Tauri 2 离线薄壳、P7 Rust CI/Portable ZIP/SBOM 已接线；React UI 1:1 重建与 10 个 UI/设置入口、`capture.record` 引擎、Windows 干净机验收未完成 |
 | 旧 Tauri | `src/` React 与 `src-tauri/` Rust 仍是 3.5.1 行为事实基线，暂不删除 |
 | 当前产物 | `artifacts/TinyPix.exe`（Phase 5 后约 195 MB 含 ONNX Runtime），见 `docs/DELIVERY-2026-10-14.md` |
 | 当前门禁 | 编译、单测、真实转码、窗口启动（hwnd/title/responding 12 采样）已过；**Windows 10 干净机手动验证未完成** |
@@ -81,6 +81,9 @@ crates/tinypix-app/              P6b Tauri 2 离线薄壳（命令 shim、tauri.
 crates/tinypix-core/bindings/    ts-rs 生成的 IPC TS 绑定
 crates/tinypix-ipc/bindings/     P6a 命令/视图的 ts-rs 生成绑定
 scripts/generate_rust_tool_catalog.py  从 oracle ToolCatalog.cs 生成 Rust 工具目录
+scripts/package_rust_portable.py   P7 Rust Portable ZIP 打包、CycloneDX SBOM、构建清单、SHA-256
+.github/workflows/build-rust.yml   Rust 出包 CI（替代失效的 .NET build-exe.yml）
+tests/test_rust_portable_package.py  P7 Portable 布局跨平台合同
 TinyPix.sln                      C# 行为 oracle（冻结，全量等价前不删）
 src/
 ├── TinyPix.App/             WinUI 组合根和正式 UI（Shell 已成型，业务页绑定待补）
@@ -123,7 +126,7 @@ rg -n "尚未|未完成|未验证|Gated|gate" docs/architecture design --glob '!
 ### 跨平台合同
 
 ```bash
-python3 -m pytest -q tests/test_v4_design_contracts.py tests/test_v4_architecture_contract.py tests/test_rust_rewrite_contract.py
+python3 -m pytest -q tests/test_v4_design_contracts.py tests/test_v4_architecture_contract.py tests/test_rust_rewrite_contract.py tests/test_rust_portable_package.py
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check

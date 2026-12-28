@@ -265,3 +265,32 @@ def test_p6b_tauri_shell_wires_typed_commands_offline() -> None:
     assert "updater" not in config.lower()
     capabilities = list((app / "capabilities").glob("*.json"))
     assert capabilities
+
+
+def test_p7_rust_ci_and_portable_packaging_replace_dotnet_pipeline() -> None:
+    workflow = ROOT / ".github" / "workflows" / "build-rust.yml"
+    assert workflow.is_file()
+    ci = workflow.read_text(encoding="utf-8")
+    for marker in (
+        "cargo test --workspace", "cargo clippy", "cargo fmt",
+        "cargo audit", "cargo build --release -p tinypix-app",
+        "package_rust_portable.py", "verify-portable-layout.ps1",
+        "upload-artifact", "windows-latest",
+    ):
+        assert marker in ci, marker
+    for forbidden in ("setup-dotnet", "dotnet build", "dotnet test", "msbuild"):
+        assert forbidden not in ci, forbidden
+
+    packager = ROOT / "scripts" / "package_rust_portable.py"
+    assert packager.is_file()
+    code = packager.read_text(encoding="utf-8")
+    for marker in (
+        "TinyPix.exe", "portable.flag", "Config/settings.json",
+        "sbom.cdx.json", "dependencies.json", "build-manifest.json",
+        "CycloneDX", "win-x64", "max_concurrent_jobs", "sha256",
+    ):
+        assert marker in code, marker
+    # Build-time packaging must stay offline and use only local inputs.
+    for forbidden in ("urllib", "requests.", "http.client", "curl "):
+        assert forbidden not in code, forbidden
+    assert (ROOT / "tests" / "test_rust_portable_package.py").is_file()
