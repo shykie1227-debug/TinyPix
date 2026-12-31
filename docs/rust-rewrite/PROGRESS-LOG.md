@@ -13,7 +13,8 @@
 
 | 日期 (UTC+8) | 阶段 / 检查点 | 分支 / 短 SHA | 状态 | 验证结果 | 备份 ID / Bundle SHA-256（前 12 位） | 备注 / CI |
 |---|---|---|---|---|---|---|
-| 2026-12-31 | Phase 0 / `cp-p0-baseline` | `codex/rust-full-rewrite` / `d59ba48` | done | `fmt`/`clippy -D warnings` OK, Rust 172 passed, Python 52 passed, LGPL OK | `20261231-025302Z-cp-p0-baseline` / `2abe48c26588` | 新增 `scripts/backup_checkpoint.py` 与本日志；`git bundle verify` 通过 |
+| 2026-12-31 | Phase 0 / `cp-p0-baseline` | `codex/rust-full-rewrite` / `d59ba48` | done | `fmt`/`clippy -D warnings` OK, Rust 172 passed, Python 52 passed, LGPL OK | `20261231-025302Z-cp-p0-baseline` / `2abe48c26588` | 新增 `scripts/backup_checkpoint.py` 与本日志；`git bundle verify` 通过；已推送 `670810e` |
+| 2026-12-31 | Phase 1 / `cp-p1-ui-shell` | `codex/rust-full-rewrite` / pending | done | Vitest 3/3、`tsc`/`vite build` OK、0 外部 URL、Python 52 passed、`tinypix-app` 1/1 OK | pending | `crates/tinypix-app/ui/` React 19 离线四区桌面壳，输出至 `frontend/dist` |
 
 ## 恢复与安全停止记录
 

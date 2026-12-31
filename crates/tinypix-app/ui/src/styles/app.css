@@ -1,0 +1,534 @@
+/* Four-zone desktop shell layout (DESIGN.md §3 & §8).
+ * Standard: 1200x800; Minimum: 900x600 compact; zero horizontal scroll.
+ */
+
+.app-shell {
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+/* ─── Top Navigation Bar ─────────────────────────────────────────── */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--lime);
+  color: var(--on-lime);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  background: var(--surface-muted);
+}
+
+.nav-tab[aria-selected="true"] {
+  background: var(--action-primary);
+  color: var(--on-action-primary);
+  border-color: var(--action-primary);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.engine-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-muted);
+}
+
+/* ─── Workspace: 3 Columns ───────────────────────────────────────── */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr) 316px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.panel-files,
+.panel-params {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--surface);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel-files {
+  border-right: 1px solid var(--border);
+  padding: var(--sp-3);
+  gap: var(--sp-3);
+}
+
+.panel-params {
+  border-left: 1px solid var(--border);
+  padding: var(--sp-4);
+  gap: var(--sp-3);
+}
+
+.panel-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--sp-4);
+  gap: var(--sp-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--canvas);
+}
+
+/* ─── Files Sidebar ──────────────────────────────────────────────── */
+.section-label {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 6px var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-item:hover {
+  background: var(--surface-muted);
+}
+
+.tool-item[aria-current="true"] {
+  background: var(--surface-muted);
+  border-color: var(--control-border);
+  font-weight: 600;
+}
+
+.tool-item-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tool-item-dot.ready {
+  background: var(--success);
+}
+
+.tool-item-dot.pending {
+  background: var(--muted);
+}
+
+.drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-3);
+  border: 1px dashed var(--control-border);
+  border-radius: var(--r-md);
+  background: var(--surface-muted);
+  color: var(--ink);
+  text-align: center;
+  font-size: var(--fs-label);
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: var(--fs-label);
+}
+
+.file-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+/* ─── Central Stage ──────────────────────────────────────────────── */
+.stage-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.stage-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.stage-subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.template-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  font-size: var(--fs-status);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.media-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  flex: 1;
+  min-height: 220px;
+  padding: var(--sp-6);
+  border-radius: var(--r-lg);
+  background: var(--media-stage);
+  color: var(--on-media);
+  text-align: center;
+}
+
+.media-stage-title {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--on-media);
+}
+
+.media-stage-desc {
+  margin: 0;
+  max-width: 440px;
+  font-size: var(--fs-label);
+  color: var(--on-media);
+  opacity: 0.85;
+}
+
+.stage-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  flex: 1;
+  min-width: 140px;
+}
+
+.info-card-label {
+  font-size: var(--fs-status);
+  color: var(--muted);
+}
+
+.info-card-value {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+/* ─── Params Sidebar ─────────────────────────────────────────────── */
+.param-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-muted);
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-label);
+  color: var(--ink);
+}
+
+.field-input,
+.field-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--hit-min);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--action-primary);
+  border-radius: var(--r-sm);
+  background: var(--action-primary);
+  color: var(--on-action-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-muted);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger);
+  color: var(--on-danger);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+/* ─── Info Banners ───────────────────────────────────────────────── */
+.infobar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  background: var(--surface-muted);
+  font-size: var(--fs-label);
+}
+
+.infobar.error {
+  border-color: var(--danger);
+}
+
+.infobar.success {
+  border-color: var(--success);
+}
+
+/* ─── Bottom Task Queue ──────────────────────────────────────────── */
+.task-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.queue-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-muted);
+  font-size: var(--fs-label);
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--lime);
+  transition: width 150ms ease;
+}
+
+/* ─── Compact 900x600 rules (DESIGN.md §8) ───────────────────────── */
+@media (max-width: 980px) {
+  .workspace-grid {
+    grid-template-columns: 184px minmax(0, 1fr) 280px;
+  }
+
+  .panel-stage {
+    padding: var(--sp-3);
+  }
+
+  .panel-params {
+    padding: var(--sp-3);
+  }
+
+  .stage-subtitle {
+    display: none;
+  }
+
+  .stage-title {
+    font-size: 20px;
+  }
+
+  .engine-badge-text {
+    display: none;
+  }
+}
